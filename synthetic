@@ -195,9 +195,12 @@ function buildBody(it) {
 
   L.push('**ALERTE MONITORING SYNTHÉTIQUE • DYNATRACE**');
   L.push('');
+  const slow = it.kind === 'Slowdown';
   L.push(closed
     ? `# 🟢 Rétablissement du service ${it.team}`
-    : `# 🔴 Indisponibilité détectée sur le service ${it.team}`);
+    : slow
+      ? `# 🟠 Dégradation de performance détectée sur le service ${it.team}`
+      : `# 🔴 Indisponibilité détectée sur le service ${it.team}`);
   L.push('');
   L.push(`**Criticité :** ${CRIT_ICON[it.criticite] ?? '⚪'} ${it.criticite}  |  **Statut :** ${closed ? '🟢 RÉSOLU' : '🔴 OUVERT'}`);
   L.push('');
@@ -209,7 +212,7 @@ function buildBody(it) {
   L.push('|---|---|');
   L.push(`| Moniteur | **${cell(it.monitor)}** |`);
   L.push(`| Équipe concernée | **${cell(it.team)}** |`);
-  L.push('| Catégorie | **Disponibilité** |');
+  L.push(`| Catégorie | **${slow ? 'Performance' : 'Disponibilité'}** |`);
   const uniq = (arr) => [...new Set(arr.filter((x) => x !== undefined && x !== null && x !== ''))];
   const locations = uniq(it.failures.map((f) => f.location));
   const steps = uniq(it.failures.map((f) => f.step));
@@ -243,6 +246,9 @@ export default async function ({ execution_id }) {
   try { metricRows = (await ex.result('get_failed_steps'))?.records ?? []; } catch { metricRows = []; }
 
   const status = event['event.status'] === 'CLOSED' ? 'CLOSED' : 'OPEN';
+  // AVAILABILITY -> Availability ; SLOWDOWN -> Slowdown (performance)
+  const isSlowdown = String(event['event.category'] ?? '').toUpperCase() === 'SLOWDOWN';
+  const kind = isSlowdown ? 'Slowdown' : 'Availability';
   const start = toDate(event['event.start']);
   const end = status === 'CLOSED' ? toDate(event['event.end']) : null;
 
@@ -354,11 +360,16 @@ export default async function ({ execution_id }) {
       problemUrl,
       problemTitle,
       rootCause: lastFailure,
+      kind,
       failures,
     };
 
-    item.subject =
-      `${status === 'CLOSED' ? 'Rétablissement du service' : 'Indisponibilité'} – ${item.team} – ${item.monitor}`;
+    // Subject: "HTTP OPEN - Availability host.com" / "HTTP RESOLVED - Slowdown host.com"
+    const host = (() => {
+      if (!item.url) return '';
+      try { return new URL(item.url).host; } catch { return item.url; }
+    })();
+    item.subject = `HTTP ${status === 'CLOSED' ? 'RESOLVED' : 'OPEN'} - ${kind} ${host || item.monitor}`;
     item.body = buildBody(item);
     return item;
   });
