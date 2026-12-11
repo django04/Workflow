@@ -1,1 +1,9 @@
-Hostname : {{ result('resolve_hostname').records[0].node }}
+Thomas est quelqu'un de très humain, et pour moi c'est un vrai mentor. Pas seulement pour moi d'ailleurs, mais pour toute l'équipe. Il a un vrai sens du leadership et j'apprends beaucoup de choses avec lui, que ce soit sur le plan technique ou dans la façon de gérer les situations.
+
+Il est toujours présent et il nous accompagne au quotidien. Même avec la distance, on le sent proche de nous, surtout de l'équipe côté Maroc. Pour moi, son rôle est vraiment important pour l'équipe.
+
+Il connaît bien les capacités de chacun et il sait comment nous challenger pour qu'on progresse. Il fait aussi attention à l'équilibre entre la vie pro et la vie perso. Quand l'un de nous passe par une période difficile, il sait comment le soulager, par exemple en allégeant ses tâches.
+
+Et en plus, il a un bon sens de l'humour, ce qui rend l'ambiance de travail agréable.
+
+Honnêtement, je n'ai rien de particulier à redire. J'espère juste que ça continue comme ça.
