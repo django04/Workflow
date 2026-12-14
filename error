@@ -374,9 +374,8 @@ export default async function ({ execution_id }) {
     return item;
   });
 
-  // The To field of the email task takes each {{ }} entry as ONE address (a list is rendered as text
-  // and rejected). So we send one email per recipient: `to` is a plain string here.
-  const sends = emails.flatMap((e) => e.to.map((address) => ({ ...e, to: String(address).trim() })));
+  // To expects a LIST of addresses when filled by an expression: keep `to` as an array
+  const sends = emails.map((e) => ({ ...e, to: [].concat(e.to).map((a) => String(a).trim()).filter(Boolean) }));
 
   // Diagnostic: what came back from get_synthetic_events (visible in the task Result)
   const debug = {
