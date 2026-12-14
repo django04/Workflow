@@ -1,11 +1,5 @@
-Contexte : j'ai un OpenTelemetry Collector sur OpenShift. Ses logs contiennent par moments "sending queue is full" / "rejected items" pour l'exporter otlp/k8s, qui envoie directement à Dynatrace et transporte aussi les métriques internes du collecteur. Sur le dashboard "OTel Collector self-monitoring", aucune anomalie n'apparaît. Les saturations durent probablement quelques secondes, alors que les métriques internes sont relevées toutes les 60 s.
+  // To expects a list of addresses when filled by an expression
+  const sends = emails.map((e) => ({ ...e, to: e.to.map((a) => String(a).trim()) }));
 
-Aide-moi à :
-1. Lister toutes les métriques dont la clé commence par "otelcol_exporter", avec leurs dimensions (exporter, service.name, service.instance.id, k8s.pod.name).
-2. Afficher les valeurs distinctes de service.name sur les métriques otelcol_*. Indique-moi si elles font partie de : dynatrace-otel-collector, otelcorecol, otelcontribcol, otelcol, otelcol-contrib.
-3. Écrire une requête DQL qui compte les logs contenant "sending queue is full", par tranche d'1 minute et par k8s.pod.name, sur les dernières 24 h.
-4. Écrire une requête DQL timeseries de max(otelcol_exporter_queue_size) / max(otelcol_exporter_queue_capacity) * 100, par exporter et par pod, à l'intervalle d'1 minute.
-5. Écrire une requête DQL timeseries de sum(otelcol_exporter_enqueue_failed_spans), sum(otelcol_exporter_enqueue_failed_metric_points) et sum(otelcol_exporter_enqueue_failed_log_records), par exporter et par pod.
-6. Comparer les résultats des points 3, 4 et 5 sur la même fenêtre de temps. Dis-moi si les métriques montrent les saturations vues dans les logs, ou si elles ont des trous à ces moments-là.
-7. Si les séries enqueue_failed n'existent pas, liste les causes possibles : service.telemetry.metrics.level différent de detailed, temporalité cumulative non convertie en delta, ou points perdus parce qu'ils passent par la queue saturée.
-8. Proposer une log metric et une alerte Davis basées sur "sending queue is full", indépendantes du pipeline OTLP.
+  return { emails: sends, unrouted };
+}
