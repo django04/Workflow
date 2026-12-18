@@ -1,11 +1,2 @@
-fetch dt.davis.problems
-| filter event.id == "{{ event()['event.id'] }}"
-| expand event_id = dt.davis.event_ids
-| lookup [
-    fetch dt.davis.events
-    | fields event.id, device_name = <cle_device_name>
-  ],
-  sourceField: event_id, lookupField: event.id,
-  fields: { device_name }
-| filter isNotNull(device_name)
-| fields node = device_name
+Was there any Runtime Vulnerability Analytics or Runtime Application Protection consumption after 2026-12-11 01:00 UTC? If so, on which hosts?
+Show me the exact DQL query you used for each answer.
